@@ -149,9 +149,6 @@ class TouchTradeCreate(BaseModel):
 
 class CommissionStructure(BaseModel):
     direct_percent: float = 5.0
-    indirect_percent: float = 2.0
-    revenue_share_percent: float = 10.0
-    levels: int = 3
     active: bool = True
 
 class AssetConfig(BaseModel):
@@ -722,8 +719,6 @@ async def settle_trade(trade: dict):
                 {"_id": user_id},
                 {"$inc": {"balance": amount + profit}}
             )
-            # Process revenue share commission for affiliates
-            await process_affiliate_commissions(user_id, profit, "trading_profit")
         
         # Update wagering progress for any active bonuses
         await update_wagering_progress(user_id, amount)
@@ -1807,72 +1802,52 @@ async def reset_password(data: ResetPasswordRequest):
 # ==================== AFFILIATE ROUTES ====================
 
 async def process_affiliate_commissions(user_id: str, amount: float, commission_type: str = "deposit"):
-    """Process affiliate commissions for deposits and trading profits"""
+    """Process DIRECT affiliate commission (single-level) — ONLY on deposits.
+    No indirect commissions. No revenue share on trading profits."""
     try:
+        # Only deposit-based commissions are supported
+        if commission_type != "deposit":
+            return
+
         user = await db.users.find_one({"_id": user_id})
         if not user or not user.get("referred_by"):
             return
-        
-        # Get commission structure
+
+        # Direct referrer only (no chain traversal)
+        referrer = await db.users.find_one({"_id": user["referred_by"]})
+        if not referrer:
+            return
+
+        # Get commission structure (direct_percent only)
         structure = await db.commission_structures.find_one({"active": True})
-        if not structure:
-            structure = {"direct_percent": 5, "indirect_percent": 2, "revenue_share_percent": 10, "levels": 3}
-        
-        # Process commissions up the referral chain
-        current_referrer_id = user.get("referred_by")
-        level = 1
-        max_levels = structure.get("levels", 3)
-        
-        while current_referrer_id and level <= max_levels:
-            referrer = await db.users.find_one({"_id": current_referrer_id})
-            if not referrer:
-                break
-            
-            # Calculate commission based on level and type
-            if commission_type == "trading_profit":
-                # Revenue share on trading profits
-                if level == 1:
-                    commission_rate = structure.get("revenue_share_percent", 10) / 100
-                    comm_type = "revenue_share"
-                else:
-                    commission_rate = 0  # Revenue share only for direct referrals
-                    comm_type = None
-            else:
-                # Commission on deposits
-                if level == 1:
-                    commission_rate = structure.get("direct_percent", 5) / 100
-                    comm_type = "direct"
-                else:
-                    commission_rate = structure.get("indirect_percent", 2) / 100
-                    comm_type = "indirect"
-            
-            if commission_rate > 0:
-                commission_amount = amount * commission_rate
-                
-                # Credit referrer
-                await db.users.update_one(
-                    {"_id": referrer["_id"]},
-                    {"$inc": {"balance": commission_amount, "real_balance": commission_amount}}
-                )
-                
-                # Record commission
-                await db.commissions.insert_one({
-                    "referrer_id": referrer["_id"],
-                    "referred_user_id": user_id,
-                    "source_amount": amount,
-                    "commission_type": comm_type,
-                    "source": commission_type,
-                    "amount": commission_amount,
-                    "level": level,
-                    "created_at": datetime.now(timezone.utc)
-                })
-                
-                logger.info(f"Affiliate commission: ${commission_amount:.2f} ({comm_type}) to {referrer['_id']}")
-            
-            # Move up the chain
-            current_referrer_id = referrer.get("referred_by")
-            level += 1
-            
+        direct_percent = (structure or {}).get("direct_percent", 5)
+        commission_rate = direct_percent / 100
+
+        if commission_rate <= 0:
+            return
+
+        commission_amount = amount * commission_rate
+
+        # Credit direct referrer
+        await db.users.update_one(
+            {"_id": referrer["_id"]},
+            {"$inc": {"balance": commission_amount, "real_balance": commission_amount}}
+        )
+
+        # Record commission
+        await db.commissions.insert_one({
+            "referrer_id": referrer["_id"],
+            "referred_user_id": user_id,
+            "source_amount": amount,
+            "commission_type": "direct",
+            "source": "deposit",
+            "amount": commission_amount,
+            "level": 1,
+            "created_at": datetime.now(timezone.utc)
+        })
+
+        logger.info(f"Direct affiliate commission: ${commission_amount:.2f} to {referrer['_id']} from deposit of ${amount:.2f}")
+
     except Exception as e:
         logger.error(f"Error processing affiliate commissions: {e}")
 
@@ -1891,22 +1866,18 @@ async def get_affiliate_stats(request: Request):
     # Get referrals
     referrals = await db.users.find({"referred_by": user["id"]}, {"email": 1, "created_at": 1}).to_list(100)
     
-    # Get commissions
+    # Get commissions (direct only)
     commissions = await db.commissions.find({"referrer_id": user["id"]}).sort("created_at", -1).to_list(100)
     
-    # Calculate totals
+    # Calculate totals — single-level direct referral only
     total_earned = sum(c.get("amount", 0) for c in commissions)
-    direct_earned = sum(c.get("amount", 0) for c in commissions if c.get("commission_type") == "direct")
-    indirect_earned = sum(c.get("amount", 0) for c in commissions if c.get("commission_type") == "indirect")
-    revenue_share_earned = sum(c.get("amount", 0) for c in commissions if c.get("commission_type") == "revenue_share")
+    direct_earned = total_earned
     
     return {
         "referral_code": referral_code,
         "total_referrals": len(referrals),
         "total_earned": total_earned,
         "direct_earned": direct_earned,
-        "indirect_earned": indirect_earned,
-        "revenue_share_earned": revenue_share_earned,
         "referrals": [{"email": r.get("email"), "joined": r.get("created_at").isoformat() if r.get("created_at") else None} for r in referrals],
         "recent_commissions": [serialize_doc(c) for c in commissions[:20]]
     }
@@ -1915,8 +1886,8 @@ async def get_affiliate_stats(request: Request):
 async def get_commission_structure():
     structure = await db.commission_structures.find_one({"active": True})
     if not structure:
-        return {"direct_percent": 5, "indirect_percent": 2, "revenue_share_percent": 10, "levels": 3}
-    return serialize_doc(structure)
+        return {"direct_percent": 5}
+    return {"direct_percent": structure.get("direct_percent", 5)}
 
 # ==================== AI CHAT ROUTES ====================
 
@@ -2355,8 +2326,8 @@ async def get_admin_commission_structures(request: Request):
     
     structures = await db.commission_structures.find({}).sort("created_at", -1).to_list(10)
     if not structures:
-        return [{"direct_percent": 5, "indirect_percent": 2, "revenue_share_percent": 10, "levels": 3, "active": True}]
-    return [serialize_doc(s) for s in structures]
+        return [{"direct_percent": 5, "active": True}]
+    return [{"direct_percent": s.get("direct_percent", 5), "active": s.get("active", False), "id": str(s.get("_id"))} for s in structures]
 
 @fastapi_app.post("/api/admin/commission-structure")
 async def save_commission_structure(request: Request, data: dict = Body(...)):
@@ -2365,18 +2336,15 @@ async def save_commission_structure(request: Request, data: dict = Body(...)):
     # Deactivate all existing
     await db.commission_structures.update_many({}, {"$set": {"active": False}})
     
-    # Create new active structure
+    # Create new active structure (direct-only, single-level)
     structure = {
-        "direct_percent": data.get("direct_percent", 5),
-        "indirect_percent": data.get("indirect_percent", 2),
-        "revenue_share_percent": data.get("revenue_share_percent", 10),
-        "levels": data.get("levels", 3),
+        "direct_percent": float(data.get("direct_percent", 5)),
         "active": True,
         "created_at": datetime.now(timezone.utc)
     }
     
     await db.commission_structures.insert_one(structure)
-    return {"message": "Commission structure saved"}
+    return {"message": "Commission structure saved", "direct_percent": structure["direct_percent"]}
 
 # ==================== ADMIN USER BALANCE ADJUSTMENT ====================
 

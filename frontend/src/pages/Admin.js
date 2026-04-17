@@ -33,8 +33,8 @@ const AdminPanel = () => {
   // Promo state
   const [promoForm, setPromoForm] = useState({ name: '', bonus_percent: 50, min_deposit: 100, max_bonus: 500, wagering_requirement: 30 });
   
-  // Commission structure state
-  const [commissionForm, setCommissionForm] = useState({ direct_percent: 5, indirect_percent: 2, revenue_share_percent: 10, levels: 3 });
+  // Commission structure state (direct-only)
+  const [commissionForm, setCommissionForm] = useState({ direct_percent: 5 });
   
   // Platform settings (Win Rate Control)
   const [platformSettings, setPlatformSettings] = useState({ platform_win_rate: 45, min_win_rate: 30, max_win_rate: 60, asset_overrides: {} });
@@ -102,10 +102,7 @@ const AdminPanel = () => {
         setPaymentSettings(paySettingsRes.data || paymentSettings);
         if (commRes.data?.[0]) {
           setCommissionForm({
-            direct_percent: commRes.data[0].direct_percent || 5,
-            indirect_percent: commRes.data[0].indirect_percent || 2,
-            revenue_share_percent: commRes.data[0].revenue_share_percent || 10,
-            levels: commRes.data[0].levels || 3
+            direct_percent: commRes.data[0].direct_percent || 5
           });
         }
       } catch (e) {}
@@ -591,39 +588,19 @@ const AdminPanel = () => {
               <h2 className="text-sm font-bold text-white mb-4 flex items-center gap-2">
                 <Layers className="w-4 h-4 text-electric" />Affiliate Commission Structure
               </h2>
-              <p className="text-[10px] text-gray-500 mb-4">Configure commission rates for the affiliate program. Changes apply immediately.</p>
-              
+              <p className="text-[11px] text-gray-400 mb-1">Direct referrals only — single tier.</p>
+              <p className="text-[10px] text-gray-500 mb-4">Users earn this commission rate on every approved deposit made by their direct referrals. No indirect/multi-level or profit-sharing commissions.</p>
+
               <div className="space-y-4">
                 <div>
-                  <label className="text-[10px] text-gray-500 uppercase tracking-wider mb-1 block">Direct Commission (Level 1) %</label>
+                  <label className="text-[10px] text-gray-500 uppercase tracking-wider mb-1 block">Direct Commission %</label>
                   <input type="number" value={commissionForm.direct_percent} onChange={(e) => setCommissionForm({...commissionForm, direct_percent: parseFloat(e.target.value) || 0})}
-                    className="w-full bg-black/30 border border-white/10 rounded-lg px-3 py-2 text-sm text-white font-mono focus:outline-none" step="0.1" data-testid="direct-percent" />
-                  <p className="text-[9px] text-gray-600 mt-1">Earned on direct referral deposits</p>
+                    className="w-full bg-black/30 border border-white/10 rounded-lg px-3 py-2 text-sm text-white font-mono focus:outline-none focus:border-brand" step="0.1" min="0" max="100" data-testid="direct-percent" />
+                  <p className="text-[9px] text-gray-600 mt-1">Percentage paid to the direct referrer on each approved deposit (e.g. 5% on a $100 deposit = $5 commission).</p>
                 </div>
-                
-                <div>
-                  <label className="text-[10px] text-gray-500 uppercase tracking-wider mb-1 block">Indirect Commission (Level 2+) %</label>
-                  <input type="number" value={commissionForm.indirect_percent} onChange={(e) => setCommissionForm({...commissionForm, indirect_percent: parseFloat(e.target.value) || 0})}
-                    className="w-full bg-black/30 border border-white/10 rounded-lg px-3 py-2 text-sm text-white font-mono focus:outline-none" step="0.1" data-testid="indirect-percent" />
-                  <p className="text-[9px] text-gray-600 mt-1">Earned on deposits from downline referrals</p>
-                </div>
-                
-                <div>
-                  <label className="text-[10px] text-gray-500 uppercase tracking-wider mb-1 block">Revenue Share %</label>
-                  <input type="number" value={commissionForm.revenue_share_percent} onChange={(e) => setCommissionForm({...commissionForm, revenue_share_percent: parseFloat(e.target.value) || 0})}
-                    className="w-full bg-black/30 border border-white/10 rounded-lg px-3 py-2 text-sm text-white font-mono focus:outline-none" step="0.1" data-testid="revenue-share-percent" />
-                  <p className="text-[9px] text-gray-600 mt-1">Earned on trading profits of referrals</p>
-                </div>
-                
-                <div>
-                  <label className="text-[10px] text-gray-500 uppercase tracking-wider mb-1 block">Max Levels (Depth)</label>
-                  <input type="number" value={commissionForm.levels} onChange={(e) => setCommissionForm({...commissionForm, levels: parseInt(e.target.value) || 1})}
-                    className="w-full bg-black/30 border border-white/10 rounded-lg px-3 py-2 text-sm text-white font-mono focus:outline-none" min="1" max="10" data-testid="commission-levels" />
-                  <p className="text-[9px] text-gray-600 mt-1">How many levels deep indirect commissions apply</p>
-                </div>
-                
+
                 <button onClick={saveCommissionStructure}
-                  className="w-full py-3 rounded-xl bg-electric text-white font-semibold text-sm hover:shadow-lg hover:shadow-electric/20 transition-all"
+                  className="w-full py-3 rounded-xl bg-gradient-brand text-white font-semibold text-sm transition-all hover:shadow-[0_0_20px_rgba(139,92,246,0.45)]"
                   data-testid="save-commission">Save Commission Structure</button>
               </div>
             </div>

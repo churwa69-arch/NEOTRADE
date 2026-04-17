@@ -110,3 +110,20 @@ Professional Binary Options Trading Platform with AI predictions, tournaments, a
   - User: masteruser@gmail.com / password
 - Old legacy accounts (admin@orbitrade.live, masteruser@orbitrade.live) automatically deleted on server startup
 - Token key: renamed localStorage 'orbitrade_token' → 'neotrade_token' (backward-compatible read)
+
+## Date: 2026-04-17 — Referral System Simplification
+- Simplified affiliate/referral to DIRECT-ONLY, single-tier
+- Removed: indirect commissions (level 2+), revenue share on trading profits, max levels setting
+- Kept: direct commission on deposits only, referral link with ?ref= query param
+- Backend changes:
+  - `process_affiliate_commissions` now only handles "deposit" source, level 1 only
+  - Removed `process_affiliate_commissions` call from `settle_trade` (no more revenue share on trading)
+  - `CommissionStructure` pydantic model simplified to {direct_percent, active}
+  - `/api/affiliate/stats` response no longer includes indirect_earned / revenue_share_earned
+  - `/api/admin/commission-structure` POST only accepts direct_percent
+- Frontend changes:
+  - Affiliate page: 3 stat cards (Direct Referrals, Total Earned, Commission Rate)
+  - Removed Indirect Commission + Revenue Share cards
+  - Removed "Earn Revenue Share" step from How It Works
+  - Admin Commissions tab: single "Direct Commission %" input
+- Verified end-to-end: User signs up via ?ref=CODE → deposits $200 → admin approves → referrer gets exactly $20 (10%) direct commission. NO commission triggered on trading profits.
