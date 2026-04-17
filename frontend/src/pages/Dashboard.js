@@ -155,7 +155,7 @@ const Dashboard = () => {
       if (pushService.getPermissionStatus() === 'granted') {
         pushService.showLocalNotification(data.title, {
           body: data.body,
-          tag: 'orbitrade-notification',
+          tag: 'neotrade-notification',
           data: data.data
         });
       }

@@ -12,11 +12,11 @@ export const useAuth = () => {
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [token, setToken] = useState(localStorage.getItem('orbitrade_token'));
+  const [token, setToken] = useState(localStorage.getItem('neotrade_token') || localStorage.getItem('orbitrade_token'));
 
   useEffect(() => {
     const initAuth = async () => {
-      const storedToken = localStorage.getItem('orbitrade_token');
+      const storedToken = localStorage.getItem('neotrade_token') || localStorage.getItem('orbitrade_token');
       if (storedToken) {
         try {
           api.defaults.headers.common['Authorization'] = `Bearer ${storedToken}`;
@@ -24,6 +24,7 @@ export const AuthProvider = ({ children }) => {
           setUser(response.data);
           setToken(storedToken);
         } catch (error) {
+          localStorage.removeItem('neotrade_token');
           localStorage.removeItem('orbitrade_token');
           delete api.defaults.headers.common['Authorization'];
         }
@@ -56,6 +57,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   const logout = () => {
+    localStorage.removeItem('neotrade_token');
     localStorage.removeItem('orbitrade_token');
     delete api.defaults.headers.common['Authorization'];
     setToken(null);

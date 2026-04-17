@@ -188,7 +188,7 @@ const Landing = () => {
   ];
 
   const testimonials = [
-    { name: 'Michael Chen', role: 'Professional Trader', content: 'The AI predictions are incredibly accurate. I\'ve increased my win rate by 40% since joining ORBITRADE.', rating: 5 },
+    { name: 'Michael Chen', role: 'Professional Trader', content: 'The AI predictions are incredibly accurate. I\'ve increased my win rate by 40% since joining NEOTRADE.', rating: 5 },
     { name: 'Sarah Johnson', role: 'Crypto Enthusiast', content: 'Finally a platform that combines simplicity with professional tools. The mobile app is flawless.', rating: 5 },
     { name: 'David Williams', role: 'Day Trader', content: 'Fast execution, great payouts, and the tournament feature keeps me coming back. Highly recommended!', rating: 5 },
   ];
@@ -251,7 +251,7 @@ const Landing = () => {
             transition={{ duration: 0.8, delay: 0.1 }}
           >
             Trade Smarter with<br />
-            <span className="text-gradient-brand">ORBITRADE</span>
+            <span className="text-gradient-brand">NEOTRADE</span>
           </motion.h1>
           
           <motion.p 
@@ -270,9 +270,9 @@ const Landing = () => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.3 }}
           >
-            <button 
+            <button
               onClick={() => navigate(token ? '/dashboard' : '/auth')}
-              className="group px-8 py-4 rounded-xl bg-brand text-white font-bold text-base hover:bg-brand-hover transition-all hover:shadow-[0_0_40px_rgba(0,188,212,0.4)] flex items-center gap-2"
+              className="group px-8 py-4 rounded-xl bg-gradient-brand text-white font-bold text-base transition-all hover:shadow-[0_0_40px_rgba(139,92,246,0.5)] flex items-center gap-2"
               data-testid="cta-start-trading"
             >
               Start Trading Now
@@ -445,12 +445,12 @@ const Landing = () => {
               Ready to Start Trading?
             </h2>
             <p className="text-gray-400 text-lg mb-10 max-w-2xl mx-auto">
-              Join thousands of traders who are already profiting with ORBITRADE. 
+              Join thousands of traders who are already profiting with NEOTRADE.
               Start with a free demo account today.
             </p>
-            <button 
+            <button
               onClick={() => navigate('/auth')}
-              className="px-10 py-5 rounded-xl bg-brand text-white font-bold text-lg hover:bg-brand-hover transition-all hover:shadow-[0_0_50px_rgba(0,188,212,0.5)] inline-flex items-center gap-3"
+              className="px-10 py-5 rounded-xl bg-gradient-brand text-white font-bold text-lg transition-all hover:shadow-[0_0_50px_rgba(236,72,153,0.5)] inline-flex items-center gap-3"
               data-testid="cta-final"
             >
               Create Free Account
@@ -465,8 +465,9 @@ const Landing = () => {
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="grid md:grid-cols-4 gap-10 mb-12">
             <div>
-              <Link to="/" className="text-2xl font-bold text-white">
-                <span className="text-brand">O</span>RBITAL
+              <Link to="/" className="text-2xl font-bold tracking-tight inline-flex items-center gap-2">
+                <span className="text-gradient-brand">NEO</span>
+                <span className="text-white">TRADE</span>
               </Link>
               <p className="text-sm text-gray-500 mt-4 leading-relaxed">
                 AI-powered binary options trading platform with real-time market data and professional tools.
@@ -500,7 +501,7 @@ const Landing = () => {
           </div>
           
           <div className="pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-4">
-            <p className="text-sm text-gray-500">© 2026 ORBITRADE Trading. All rights reserved.</p>
+            <p className="text-sm text-gray-500">© 2026 NEOTRADE Trading. All rights reserved.</p>
             <p className="text-xs text-gray-600 max-w-xl text-center md:text-right">
               <span className="text-sell">Risk Warning:</span> Binary options trading involves substantial risk and may not be suitable for all investors.
             </p>

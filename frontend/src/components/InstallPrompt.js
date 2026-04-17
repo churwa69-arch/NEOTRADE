@@ -64,14 +64,14 @@ const InstallPrompt = () => {
         className="fixed bottom-4 left-4 right-4 z-[100] md:left-auto md:right-4 md:w-96"
         data-testid="pwa-install-prompt"
       >
-        <div className="bg-[#111827]/95 backdrop-blur-xl border border-brand/20 rounded-2xl p-4 shadow-[0_0_40px_rgba(0,188,212,0.15)]">
+        <div className="bg-[#0F0F1F]/95 backdrop-blur-xl border border-brand/20 rounded-2xl p-4 shadow-[0_0_40px_rgba(139,92,246,0.18)]">
           <div className="flex items-start gap-3">
             <div className="w-12 h-12 rounded-xl bg-brand/10 flex items-center justify-center flex-shrink-0">
               <Smartphone className="w-6 h-6 text-brand" />
             </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center justify-between mb-1">
-                <h3 className="text-sm font-bold text-white">Install ORBITRADE</h3>
+                <h3 className="text-sm font-bold text-white">Install NEOTRADE</h3>
                 <button
                   onClick={handleDismiss}
                   className="p-1 rounded-lg hover:bg-white/10 transition-colors"
@@ -88,7 +88,7 @@ const InstallPrompt = () => {
               {!isIOS && deferredPrompt ? (
                 <button
                   onClick={handleInstall}
-                  className="w-full py-2.5 rounded-xl bg-brand text-white text-xs font-bold flex items-center justify-center gap-2 hover:bg-brand-hover transition-all hover:shadow-[0_0_20px_rgba(0,188,212,0.3)]"
+                  className="w-full py-2.5 rounded-xl bg-gradient-brand text-white text-xs font-bold flex items-center justify-center gap-2 transition-all hover:shadow-[0_0_20px_rgba(139,92,246,0.45)]"
                   data-testid="pwa-install-btn"
                 >
                   <Download className="w-3.5 h-3.5" /> Install App

@@ -520,11 +520,11 @@ async def lifespan(app: FastAPI):
     asyncio.create_task(process_expiring_trades())
     asyncio.create_task(check_touch_trades())  # Touch/No Touch monitoring
     
-    logger.info("ORBITRADE Trading Platform started")
+    logger.info("NEOTRADE Trading Platform started")
     yield
     
     client.close()
-    logger.info("ORBITRADE Trading Platform shutdown")
+    logger.info("NEOTRADE Trading Platform shutdown")
 
 async def seed_default_assets():
     """Seed default trading assets"""
@@ -561,11 +561,16 @@ async def seed_default_assets():
     logger.info("Default assets seeded")
 
 async def seed_default_accounts():
-    """Seed default admin and master user accounts"""
+    """Seed default admin and master user accounts (NEOTRADE)"""
+    # Clean up any legacy ORBITRADE-branded accounts so new credentials take effect
+    legacy_emails = ["admin@orbitrade.live", "masteruser@orbitrade.live"]
+    for legacy in legacy_emails:
+        await db.users.delete_one({"email": legacy})
+
     default_accounts = [
         {
-            "_id": "admin_orbitrade_001",
-            "email": "admin@orbitrade.live",
+            "_id": "admin_neotrade_001",
+            "email": "admin@neotrade.live",
             "password": get_password_hash("password"),
             "full_name": "Admin User",
             "balance": 100000.0,
@@ -585,7 +590,7 @@ async def seed_default_accounts():
         },
         {
             "_id": "master_user_001",
-            "email": "masteruser@orbitrade.live",
+            "email": "masteruser@gmail.com",
             "password": get_password_hash("password"),
             "full_name": "Master User",
             "balance": 50000.0,
@@ -902,7 +907,7 @@ async def get_current_price(asset: str) -> float:
 
 # ==================== FASTAPI APP ====================
 
-fastapi_app = FastAPI(title="ORBITRADE Trading Platform", version="1.0.0", lifespan=lifespan)
+fastapi_app = FastAPI(title="NEOTRADE Trading Platform", version="1.0.0", lifespan=lifespan)
 
 fastapi_app.add_middleware(
     CORSMiddleware,
@@ -1028,7 +1033,7 @@ async def setup_2fa(request: Request):
     
     # Create QR code
     totp = pyotp.TOTP(secret)
-    provisioning_uri = totp.provisioning_uri(user["email"], issuer_name="ORBITRADE Trading")
+    provisioning_uri = totp.provisioning_uri(user["email"], issuer_name="NEOTRADE Trading")
     
     # Generate QR code image
     qr = qrcode.QRCode(version=1, box_size=10, border=5)
@@ -1928,7 +1933,7 @@ async def chat_with_ai(request: Request, data: ChatMessage):
         chat = LlmChat(
             api_key=api_key,
             session_id=session_id,
-            system_message="""You are ORBITRADE's AI Trading Assistant. You help users with:
+            system_message="""You are NEOTRADE's AI Trading Assistant. You help users with:
 - Understanding binary options trading
 - Explaining platform features
 - Providing market insights (without financial advice)

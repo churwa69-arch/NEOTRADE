@@ -1,6 +1,6 @@
 {
-  "short_name": "ORBITRADE",
-  "name": "ORBITRADE - Next-Gen Trading Platform",
+  "short_name": "NEOTRADE",
+  "name": "NEOTRADE - Next-Gen Trading Platform",
   "description": "Professional binary options trading platform for Forex, Crypto, and Precious Metals with AI-powered predictions.",
   "icons": [
     {
@@ -35,8 +35,8 @@
   ],
   "start_url": ".",
   "display": "standalone",
-  "theme_color": "#00BCD4",
-  "background_color": "#080c14",
+  "theme_color": "#8B5CF6",
+  "background_color": "#080816",
   "orientation": "portrait-primary",
   "categories": ["finance", "business"]
 }

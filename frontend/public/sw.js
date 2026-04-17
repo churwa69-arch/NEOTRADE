@@ -1,6 +1,6 @@
-// ORBITRADE Service Worker for Push Notifications
+// NEOTRADE Service Worker for Push Notifications
 
-const CACHE_NAME = 'orbitrade-v1';
+const CACHE_NAME = 'neotrade-v1';
 
 // Install event
 self.addEventListener('install', (event) => {
@@ -19,7 +19,7 @@ self.addEventListener('push', (event) => {
   console.log('Push notification received');
   
   let data = {
-    title: 'ORBITRADE',
+    title: 'NEOTRADE',
     body: 'You have a new notification',
     icon: '/icon-192x192.png',
     badge: '/favicon-32x32.png',
@@ -35,7 +35,7 @@ self.addEventListener('push', (event) => {
         icon: payload.icon || data.icon,
         badge: data.badge,
         data: payload.data || {},
-        tag: payload.tag || 'orbitrade-notification',
+        tag: payload.tag || 'neotrade-notification',
         requireInteraction: payload.requireInteraction || false,
         actions: payload.actions || []
       };

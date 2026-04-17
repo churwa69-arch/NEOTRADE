@@ -1,4 +1,4 @@
-# ORBITRADE Trading Platform - PRD
+# NEOTRADE Trading Platform - PRD
 
 ## Overview
 Professional Binary Options Trading Platform with AI predictions, tournaments, and complete admin controls.
@@ -70,8 +70,8 @@ Professional Binary Options Trading Platform with AI predictions, tournaments, a
 ## Test Accounts
 | Account | Email | Password |
 |---------|-------|----------|
-| Admin | admin@orbitrade.live | password |
-| User | masteruser@orbitrade.live | password |
+| Admin | admin@neotrade.live | password |
+| User | masteruser@gmail.com | password |
 
 ## Recent Fixes (2026-04-06)
 1. ✅ Fixed crypto prices - now using jsdelivr currency API
@@ -98,3 +98,15 @@ Professional Binary Options Trading Platform with AI predictions, tournaments, a
 - [ ] Advanced charting indicators
 
 ## Date: 2026-04-06 (Live Prices & AI Features Fixed)
+
+## Date: 2026-04-17 — NEOTRADE Rebrand
+- Full rebrand: ORBITRADE → NEOTRADE across frontend, backend, PWA, metadata
+- New logo: hexagonal "N" made of trading candles with tri-color gradient (cyan→violet→pink) + animated accent dots
+- New color scheme: Electric Cyan (#22D3EE) → Violet (#8B5CF6) → Hot Pink (#EC4899) gradient
+- Brand color changed: cyan #00BCD4 → violet #8B5CF6 (semantic classes preserved, all pages auto-updated)
+- Buy/Sell trading colors preserved (green #00BFA5 / red #E53935) for functional trading semantics
+- Credentials updated:
+  - Admin: admin@neotrade.live / password
+  - User: masteruser@gmail.com / password
+- Old legacy accounts (admin@orbitrade.live, masteruser@orbitrade.live) automatically deleted on server startup
+- Token key: renamed localStorage 'orbitrade_token' → 'neotrade_token' (backward-compatible read)

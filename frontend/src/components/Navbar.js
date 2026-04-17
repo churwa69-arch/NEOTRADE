@@ -4,49 +4,76 @@ import { LogOut, Menu, X, ArrowLeftRight, User, Trophy, Wallet, Bell, ChevronDow
 import { useAuth } from '../context/AuthContext';
 import toast from 'react-hot-toast';
 
-// Professional ORBITRADE Logo Component
-const OrbitradeLogo = ({ size = 'default' }) => {
+// NEOTRADE Logo — Hex-framed "N" made of trading candles with tricolor gradient
+const NeotradeLogo = ({ size = 'default' }) => {
   const sizes = {
-    small: { container: 'w-7 h-7', orbit: 28, bar: 8 },
-    default: { container: 'w-8 h-8', orbit: 32, bar: 10 },
-    large: { container: 'w-12 h-12', orbit: 48, bar: 14 }
+    small: 'w-7 h-7',
+    default: 'w-9 h-9',
+    large: 'w-14 h-14'
   };
-  const s = sizes[size] || sizes.default;
-  
+  const cls = sizes[size] || sizes.default;
+
   return (
-    <div className={`${s.container} relative flex items-center justify-center`}>
-      <svg viewBox="0 0 40 40" className="w-full h-full">
-        {/* Outer orbit ring */}
-        <circle cx="20" cy="20" r="17" fill="none" stroke="url(#orbitGrad)" strokeWidth="2" opacity="0.6" />
-        {/* Inner orbit ring */}
-        <circle cx="20" cy="20" r="12" fill="none" stroke="url(#orbitGrad)" strokeWidth="1.5" opacity="0.4" />
-        {/* Center trading bars */}
-        <rect x="14" y="16" width="3" height="12" rx="1" fill="url(#barGrad1)" />
-        <rect x="18.5" y="12" width="3" height="16" rx="1" fill="url(#barGrad2)" />
-        <rect x="23" y="18" width="3" height="10" rx="1" fill="url(#barGrad1)" />
-        {/* Orbiting dot */}
-        <circle cx="33" cy="12" r="2.5" fill="#00BCD4">
-          <animateTransform attributeName="transform" type="rotate" from="0 20 20" to="360 20 20" dur="8s" repeatCount="indefinite" />
+    <div className={`${cls} relative flex items-center justify-center`}>
+      <svg viewBox="0 0 48 48" className="w-full h-full" aria-label="NEOTRADE logo" data-testid="neotrade-logo">
+        {/* Outer hex frame */}
+        <path
+          d="M24 2 L42 12 L42 36 L24 46 L6 36 L6 12 Z"
+          fill="url(#neoHexFill)"
+          opacity="0.18"
+        />
+        <path
+          d="M24 2 L42 12 L42 36 L24 46 L6 36 L6 12 Z"
+          fill="none"
+          stroke="url(#neoGradient)"
+          strokeWidth="2"
+          strokeLinejoin="round"
+        />
+        {/* Stylized "N" made of trading candles */}
+        {/* Left vertical candle */}
+        <rect x="14" y="14" width="4" height="20" rx="1.5" fill="url(#neoGradient)" />
+        {/* Right vertical candle */}
+        <rect x="30" y="14" width="4" height="20" rx="1.5" fill="url(#neoGradient)" />
+        {/* Diagonal stroke connecting them */}
+        <path
+          d="M18 16 L30 32"
+          stroke="url(#neoGradient)"
+          strokeWidth="3.5"
+          strokeLinecap="round"
+        />
+        {/* Pulsing accent dot (upper right) */}
+        <circle cx="34" cy="14" r="2.2" fill="#EC4899">
+          <animate attributeName="opacity" values="1;0.35;1" dur="1.6s" repeatCount="indefinite" />
+          <animate attributeName="r" values="2.2;2.8;2.2" dur="1.6s" repeatCount="indefinite" />
         </circle>
-        {/* Gradients */}
+        {/* Subtle pulsing dot (lower left) */}
+        <circle cx="14" cy="34" r="1.6" fill="#22D3EE">
+          <animate attributeName="opacity" values="0.4;1;0.4" dur="2.2s" repeatCount="indefinite" />
+        </circle>
+
         <defs>
-          <linearGradient id="orbitGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#00BCD4" />
-            <stop offset="100%" stopColor="#00BFA5" />
+          <linearGradient id="neoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#22D3EE" />
+            <stop offset="50%" stopColor="#8B5CF6" />
+            <stop offset="100%" stopColor="#EC4899" />
           </linearGradient>
-          <linearGradient id="barGrad1" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#00BCD4" />
-            <stop offset="100%" stopColor="#00838F" />
-          </linearGradient>
-          <linearGradient id="barGrad2" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#00BFA5" />
-            <stop offset="100%" stopColor="#00796B" />
+          <linearGradient id="neoHexFill" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#22D3EE" />
+            <stop offset="100%" stopColor="#EC4899" />
           </linearGradient>
         </defs>
       </svg>
     </div>
   );
 };
+
+// NEOTRADE Wordmark — "NEO" in gradient, "TRADE" in white
+const NeotradeWordmark = ({ className = '' }) => (
+  <span className={`font-bold tracking-tight ${className}`}>
+    <span className="text-gradient-brand">NEO</span>
+    <span className="text-white">TRADE</span>
+  </span>
+);
 
 const Navbar = () => {
   const { user, token, logout, isDemoMode, toggleAccountMode } = useAuth();
@@ -73,8 +100,8 @@ const Navbar = () => {
     <Link
       to={path}
       className={`px-3 py-2 rounded-lg text-sm font-medium transition-all ${
-        location.pathname === path 
-          ? 'text-brand bg-brand/10' 
+        location.pathname === path
+          ? 'text-brand bg-brand/10'
           : 'text-gray-400 hover:text-white hover:bg-white/5'
       }`}
       data-testid={testId}
@@ -92,10 +119,8 @@ const Navbar = () => {
         <div className="flex items-center justify-between h-14">
           {/* Logo */}
           <Link to="/" className="flex items-center gap-2" data-testid="logo">
-            <OrbitradeLogo />
-            <span className="text-lg font-bold text-white tracking-tight">
-              <span className="text-brand">ORBIT</span>RADE
-            </span>
+            <NeotradeLogo />
+            <NeotradeWordmark className="text-lg" />
           </Link>
 
           {/* Desktop Nav */}
@@ -121,8 +146,8 @@ const Navbar = () => {
                   <button
                     onClick={handleToggleMode}
                     className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                      isDemoMode 
-                        ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20' 
+                      isDemoMode
+                        ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20'
                         : 'bg-buy/10 text-buy border border-buy/20'
                     }`}
                     data-testid="mode-toggle"
@@ -174,7 +199,7 @@ const Navbar = () => {
                   </Link>
                   <Link
                     to="/auth"
-                    className="px-4 py-2 rounded-lg bg-brand text-white text-sm font-semibold hover:bg-brand-hover transition-all whitespace-nowrap"
+                    className="px-4 py-2 rounded-lg bg-gradient-brand text-white text-sm font-semibold hover:shadow-[0_0_20px_rgba(139,92,246,0.45)] transition-all whitespace-nowrap"
                     data-testid="signup-link"
                   >
                     Get Started
@@ -212,7 +237,7 @@ const Navbar = () => {
                   <span className="font-mono text-white font-semibold">${(user?.balance || 0).toFixed(2)}</span>
                 </div>
               </div>
-              
+
               {navLink('/dashboard', 'Dashboard', 'nav-dashboard-mobile')}
               {navLink('/deposit', 'Deposit', 'nav-deposit-mobile')}
               {!isDemoMode && navLink('/withdraw', 'Withdraw', 'nav-withdraw-mobile')}
@@ -220,7 +245,7 @@ const Navbar = () => {
               {!isDemoMode && navLink('/affiliate', 'Affiliate', 'nav-affiliate-mobile')}
               {navLink('/profile', 'Profile', 'nav-profile-mobile')}
               {isAdmin && navLink('/admin', 'Admin', 'nav-admin-mobile')}
-              
+
               <button
                 onClick={handleToggleMode}
                 className="w-full mt-2 px-4 py-2.5 rounded-lg bg-white/5 text-white text-sm font-medium text-left flex items-center gap-2"
@@ -228,7 +253,7 @@ const Navbar = () => {
                 <ArrowLeftRight className="w-4 h-4" />
                 Switch to {isDemoMode ? 'Real' : 'Demo'} Mode
               </button>
-              
+
               <button
                 onClick={() => { logout(); setMenuOpen(false); }}
                 className="w-full mt-2 px-4 py-2.5 rounded-lg bg-sell/10 text-sell text-sm font-medium text-left flex items-center gap-2"
@@ -239,7 +264,7 @@ const Navbar = () => {
             </div>
           ) : (
             <div className="flex flex-col gap-2">
-              <Link to="/auth" onClick={() => setMenuOpen(false)} className="px-4 py-3 rounded-lg text-white text-center font-medium bg-brand">
+              <Link to="/auth" onClick={() => setMenuOpen(false)} className="px-4 py-3 rounded-lg text-white text-center font-medium bg-gradient-brand">
                 Get Started
               </Link>
             </div>
@@ -250,5 +275,6 @@ const Navbar = () => {
   );
 };
 
-export { OrbitradeLogo };
+// Backwards-compatible alias export
+export { NeotradeLogo, NeotradeLogo as OrbitradeLogo, NeotradeWordmark };
 export default Navbar;

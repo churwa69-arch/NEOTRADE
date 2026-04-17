@@ -12,7 +12,7 @@ const LEGAL_CONTENT = {
     sections: [
       {
         title: '1. Acceptance of Terms',
-        content: `By accessing or using the ORBITRADE Trading Platform ("Platform"), you agree to be bound by these Terms of Service. If you do not agree to these terms, do not use the Platform. The Platform is operated by ORBITRADE Ltd. and provides binary options trading services for forex, cryptocurrencies, and precious metals.`
+        content: `By accessing or using the NEOTRADE Trading Platform ("Platform"), you agree to be bound by these Terms of Service. If you do not agree to these terms, do not use the Platform. The Platform is operated by NEOTRADE Ltd. and provides binary options trading services for forex, cryptocurrencies, and precious metals.`
       },
       {
         title: '2. Eligibility',
@@ -48,7 +48,7 @@ const LEGAL_CONTENT = {
       },
       {
         title: '10. Contact',
-        content: `For questions about these Terms, contact: support@orbitrade.live`
+        content: `For questions about these Terms, contact: support@neotrade.live`
       }
     ]
   },
@@ -95,7 +95,7 @@ const LEGAL_CONTENT = {
       },
       {
         title: '10. Contact',
-        content: `Data Protection Officer: privacy@orbitrade.live`
+        content: `Data Protection Officer: privacy@neotrade.live`
       }
     ]
   },
@@ -122,7 +122,7 @@ const LEGAL_CONTENT = {
       },
       {
         title: '4. No Investment Advice',
-        content: `ORBITRADE does not provide investment advice. AI predictions and market analysis are for informational purposes only and should not be considered recommendations. You are solely responsible for your trading decisions.`
+        content: `NEOTRADE does not provide investment advice. AI predictions and market analysis are for informational purposes only and should not be considered recommendations. You are solely responsible for your trading decisions.`
       },
       {
         title: '5. Leverage and Margin',
@@ -142,7 +142,7 @@ const LEGAL_CONTENT = {
       },
       {
         title: '9. Acknowledgment',
-        content: `By using ORBITRADE, you acknowledge: You have read and understood these risks; You have sufficient knowledge and experience; You accept full responsibility for your decisions; You will not hold ORBITRADE liable for trading losses.`
+        content: `By using NEOTRADE, you acknowledge: You have read and understood these risks; You have sufficient knowledge and experience; You accept full responsibility for your decisions; You will not hold NEOTRADE liable for trading losses.`
       },
       {
         title: '10. Seek Professional Advice',
